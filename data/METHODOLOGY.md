@@ -1,4 +1,4 @@
-# Cinema Treasures NYC theater dataset — methodology
+# Cinema Treasures New York City theater dataset — methodology
 
 ## Source
 All data extracted from Cinema Treasures (cinematreasures.org), a crowdsourced,
@@ -9,8 +9,8 @@ captured per-row in `cinema_treasures_id` / `cinema_treasures_url`.
 Extraction date: 2026-06-26.
 
 ## How theaters were enumerated
-Cinema Treasures organizes theaters by country -> state -> city. NYC boroughs map
-to "cities" as follows:
+Cinema Treasures organizes theaters by country -> state -> city. New York City
+boroughs map to "cities" as follows:
 
 - Manhattan -> city slug `new-york`
 - Brooklyn -> `brooklyn`
@@ -21,7 +21,7 @@ to "cities" as follows:
   Long Island City, Ridgewood, etc.). We enumerated each neighborhood slug
   individually. Ambiguous slugs that also exist outside Queens (Ridgewood,
   Glendale, Sunnyside, Floral Park, Bellerose) were resolved by reading the
-  actual city + state on each detail page (see Borough assignment).
+  city + state on each detail page (see Borough assignment).
 
 For each city listing we requested `?status=all`, which returns theaters of every
 status (Open, Showing Movies, Closed, Demolished, Renovating, Restoring), paging
@@ -55,7 +55,7 @@ across neighborhoods).
 ## Borough assignment
 Primary: the city name on the detail page (e.g. "Springfield Gardens" -> Queens).
 Fallback: the listing the ID came from, used only when the detail-page city is
-missing or doesn't map to a known NYC borough. The `borough_source` column records
+missing or doesn't map to a known New York City borough. The `borough_source` column records
 which method was used (`detail_city` vs `listing`).
 
 ## Data-quality flags column
@@ -65,13 +65,13 @@ fields per row: `no_coords`, `no_seats`, `no_screens`, `no_street_address`,
 
 ## Known limitations / reliability caveats
 - **Crowdsourced source.** Seats, screens, addresses and especially years are
-  user-entered and unverified. Some are wrong, outdated, or blank.
+  user-entered and unverified. Some are wrong, outdated or blank.
 - **Years are unreliable** (see above) — they are extracted from prose, not fields.
 - **Status reflects the site's current label**, which may lag reality (a theater
   marked Open may have since closed, etc.).
 - **"Demolished" vs "Closed"** is the contributor's judgment; not independently
   verified.
-- We did not fabricate any value. Missing source data is left blank.
+- Missing source data is left blank.
 - Coordinates are the site's marker position, occasionally approximate.
 
 ## Year enrichment (AI pass)
@@ -89,7 +89,7 @@ Per-theater results live in `enrich/years_slice_*.json` as
 `{id, name, opened, closed, demolished, confidence, evidence}`. These AI-extracted
 years OVERRIDE the raw regex guesses in the final dataset. Where the source gave only
 a decade ("1950s"), the decade's first year is used and the row is marked lower
-confidence. Where no year is stated, the field is left blank — not invented.
+confidence. Where no year is stated, the field is left blank.
 
 ## Building the final dataset
 `build_data.py` merges the raw pull with the enriched years to produce
@@ -130,7 +130,7 @@ Cinema Treasures marks a venue "Open" when the building is in use — which incl
 movie palaces that were restored as concert halls (Radio City, the Beacon, Loew's Kings,
 United Palace, the Brooklyn Paramount, the St. George), former movie houses now running as
 Broadway or Off-Broadway theaters (the Winter Garden, Palace, New Amsterdam and a dozen
-others), churches, and arts centers (BRIC, Coney Island USA). None of these screen films to
+others), churches and arts centers (BRIC, Coney Island USA). None of these screen films to
 the public today. So a venue is treated as a currently-active movie theater only if it
 actually shows movies now — recognized by name (chains and named art houses) or an explicit
 keep-list of public film venues (e.g. Film at Lincoln Center, Walter Reade, Spectacle, Japan
@@ -149,7 +149,7 @@ adjusted. The count of currently-active cinemas (62) is deliberately conservativ
 - 878 are on the animated timeline; 332 are undated and omitted from it. Of the 878,
   ~50 predate the movie era and are floored to 1905 (see above).
 - 62 venues still screen films to the public and are lit at 2026.
-- Shape of the story: the seat total peaks in the late 1930s — about 508 theaters and
+- Over time, the seat total peaks in the late 1930s — about 508 theaters and
   roughly 661,000 seats in 1938 — then declines to 62 active cinemas and 47,191 seats
   today: a 93% loss of movie seats, with 816 theaters gone dark.
 - These figures track real history: U.S. movie attendance peaked in the late 1940s and

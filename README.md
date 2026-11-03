@@ -6,8 +6,7 @@ Press play and the city's movie seats rise to a peak in the late 1930s of roughl
 and fall to about 47,000 now, across the 62 venues that still screen films to the public;
 closed theaters stay marked on the map where they once stood. A venue counts as still lit
 only if it actually shows movies today — restored palaces now used for concerts (Radio City,
-the Beacon, the Kings) or Broadway are dated to when they stopped showing films, not treated
-as active cinemas.
+the Beacon, the Kings) or Broadway are dated to when they stopped showing films.
 
 - **Left rail** — theaters currently showing, in order of opening.
 - **Right rail** — theaters gone dark, in the year their lights went out.
