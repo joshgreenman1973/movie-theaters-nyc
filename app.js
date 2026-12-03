@@ -297,8 +297,8 @@
       function lit(y) { var n = 0; for (var i = 0; i < TT.length; i++) { var t = TT[i]; if (t.opened <= y && !(t.gone != null && t.gone <= y)) n++; } return n; }
       var peakY = MIN_YEAR, peak = 0;
       for (var y = MIN_YEAR; y <= MAX_YEAR; y++) { var n = lit(y); if (n > peak) { peak = n; peakY = y; } }
-      el("finding").textContent = fmt(peak) + " movie theaters were showing films in New York City in " + peakY +
-        ". In " + MAX_YEAR + ", " + fmt(lit(MAX_YEAR)) + " are.";
+      el("finding").textContent = "In " + peakY + ", " + fmt(peak) + " movie theaters were showing films in New York City. In " +
+        MAX_YEAR + ", " + fmt(lit(MAX_YEAR)) + " are.";
     })();
     if (st.undated) {
       el("footnote").innerHTML += " &middot; " + fmt(st.undated) +
