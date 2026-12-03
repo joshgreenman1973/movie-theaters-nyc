@@ -15,7 +15,17 @@
   var el = function (id) { return document.getElementById(id); };
   var fmt = function (n) { return (n || 0).toLocaleString("en-US"); };
 
-  fetch("data/theaters.json").then(function (r) { return r.json(); }).then(init);
+  var LINKS = { films: {}, sets: {} };   // from nyc-on-screen/scripts/build_links.py
+  var SCREEN_URL = "https://joshgreenman1973.github.io/nyc-on-screen/";
+
+  Promise.all([
+    fetch("data/theaters.json").then(function (r) { return r.json(); }),
+    fetch("data/links.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+  ]).then(function (res) { if (res[1]) LINKS = res[1]; init(res[0]); });
+
+  function screenLink(title) {
+    return '<a href="' + SCREEN_URL + "#q=" + encodeURIComponent(title) + '" target="_blank" rel="noopener">' + escapeHtml(title) + "</a>";
+  }
 
   function init(payload) {
     var theaters = payload.theaters || [];
@@ -33,6 +43,21 @@
     wireControls(payload);
     setupSearch();
     render(MIN_YEAR);
+    readHash();
+  }
+
+  // #year=1977 sets the timeline; #t=306 opens a theater (links from the sibling maps)
+  function readHash() {
+    var h = {};
+    location.hash.slice(1).split("&").forEach(function (kv) {
+      var i = kv.indexOf("="); if (i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
+    });
+    var y = parseInt(h.year, 10);
+    if (y >= MIN_YEAR && y <= MAX_YEAR) { stop(); render(y); }
+    if (h.t) {
+      var t = ALL.filter(function (x) { return x.id === h.t; })[0];
+      if (t) { if (!(y >= MIN_YEAR)) pickSearch(t); else flyTo(t); }
+    }
   }
 
   function setupMap() {
@@ -231,6 +256,12 @@
     el("liveCount").textContent = fmt(liveCount);
     el("deadCount").textContent = fmt(deadCount);
     el("metricOut").textContent = fmt(sum);
+    var films = LINKS.films[String(y)] || [];
+    el("filmsOut").innerHTML = films.length
+      ? '<span class="of-lbl">Shot in New York City and released in ' + y + "</span>" +
+        films.slice(0, 4).map(function (f) { return screenLink(f.t); }).join(", ") +
+        (films.length > 4 ? " and " + (films.length - 4) + " more" : "")
+      : "";
     redraw();
     drawChart(y);
     if (playing) {
@@ -345,6 +376,9 @@
     bits.push("Status: " + t.status + (t.confidence ? " &middot; year confidence: " + t.confidence : ""));
     if (t.address) bits.push(escapeHtml(t.address));
     bits.push('<a href="' + t.url + '" target="_blank" rel="noopener">Cinema Treasures &nearr;</a>');
+    (LINKS.sets[t.id] || []).forEach(function (f) {
+      bits.push('<div class="onscreen">On screen: ' + screenLink(f.t) + " (" + f.year + "). " + escapeHtml(f.scene) + "</div>");
+    });
     el("detailMeta").innerHTML = bits.join("<br>");
     el("detail").classList.add("open");
   }

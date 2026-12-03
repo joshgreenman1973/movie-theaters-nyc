@@ -18,6 +18,19 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
 a{color:var(--amber)}
 .wrap{max-width:1320px;margin:0 auto;padding:18px 18px 40px}
 
+.trio{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;font-size:12px;
+  padding:0 0 10px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.trio-lbl{color:var(--dim)}
+.trio a{color:var(--muted);text-decoration:none}
+.trio a:hover{color:var(--amber)}
+.trio a.here{color:var(--ink);font-weight:600}
+.overlay-films{position:absolute;top:58px;left:16px;z-index:500;max-width:300px;
+  font-size:11.5px;line-height:1.45;color:#c9b38f;text-shadow:0 1px 10px rgba(0,0,0,.95)}
+.overlay-films:empty{display:none}
+.overlay-films .of-lbl{display:block;font-size:10px;letter-spacing:.08em;color:#8a7a64}
+.overlay-films a{color:#f3d49b;text-decoration:none;border-bottom:1px dotted rgba(243,212,155,.45)}
+.overlay-films a:hover{color:var(--amber)}
+.detail .onscreen{margin-top:8px;padding-top:8px;border-top:1px solid #3a2c1d;color:#c9b38f}
 header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
   flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}
 .kicker{font-family:"SFMono-Regular",ui-monospace,Menlo,monospace;
