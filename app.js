@@ -377,7 +377,7 @@
     if (t.address) bits.push(escapeHtml(t.address));
     bits.push('<a href="' + t.url + '" target="_blank" rel="noopener">Cinema Treasures &nearr;</a>');
     (LINKS.sets[t.id] || []).forEach(function (f) {
-      bits.push('<div class="onscreen">On screen: ' + screenLink(f.t) + " (" + f.year + "). " + escapeHtml(f.scene) + "</div>");
+      bits.push('<div class="onscreen">' + screenLink(f.t) + " (" + f.year + ") filmed here. " + escapeHtml(f.scene) + "</div>");
     });
     el("detailMeta").innerHTML = bits.join("<br>");
     el("detail").classList.add("open");
