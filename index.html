@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>When the lights went out — a century of New York City movie theaters</title>
+<title>When the lights went out: a century of New York City movie theaters</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
   integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-<link rel="stylesheet" href="styles.css?v=8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Gloock&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
 <div class="wrap">
@@ -18,9 +21,9 @@
   </nav>
   <header class="top">
     <div>
-      <div class="kicker">New York City &middot; movie theaters &middot; 1905&ndash;2026</div>
       <h1 class="title">When the lights went out</h1>
-      <div class="sub">Every New York City movie theater in the Cinema Treasures record, mapped from 1905 to today. Press play to watch theaters open and close across the century. Closed theaters stay marked where they once stood.</div>
+      <p class="finding" id="finding"></p>
+      <p class="sub">Every New York City movie theater in the Cinema Treasures record, from 1905 to now. Press play to watch them open and close. A closed theater stays on the map as a grey ring.</p>
     </div>
     <div class="topright">
       <div class="search" id="searchWrap">
@@ -28,17 +31,17 @@
         <div class="search-results" id="searchResults"></div>
       </div>
     <div class="ai-pop" id="aiPop">
-      <button class="ai-btn" id="aiBtn">AI caution &amp; sourcing</button>
+      <button class="ai-btn" id="aiBtn">AI caution and sourcing</button>
       <div class="ai-card">
-        <h4>How this was made &mdash; read before trusting a number</h4>
+        <h4>How this was made</h4>
         <ul>
           <li>Theaters, locations, seat counts and statuses come from <a href="https://cinematreasures.org" target="_blank" rel="noopener">Cinema Treasures</a>, a crowdsourced, user-edited database. Some entries are incomplete or wrong.</li>
           <li>Opening and closing <b>years were extracted by AI</b> from each theater's written description, with a confidence rating. Many are approximate; some are unknown and those theaters are left off the timeline (counted under &ldquo;undated&rdquo;).</li>
-          <li>Cinema Treasures records a venue's <b>building</b> opening year. Dedicated movie theaters did not exist in New York before about 1905 (the first projected film here was 1896, shown within vaudeville bills). Older venues that opened as vaudeville or legitimate theaters are therefore shown entering at 1905; their true building-opening year is in each detail card.</li>
-          <li>A venue is counted as <b>still lit only if it actually screens films to the public today</b>. Restored palaces now used for concerts (Radio City, the Beacon, the Brooklyn Paramount), Broadway houses and arts centers are dated to when they stopped showing movies; 62 venues are counted active today.</li>
-          <li>Seat counts are user-entered and unverified, though the famous houses check out.</li>
-          <li>This is not a complete census of every theater that ever existed in the city &mdash; only what the source records.</li>
-          <li>See the <a href="data/METHODOLOGY.md" target="_blank">methodology</a> for full detail.</li>
+          <li>Cinema Treasures records a venue's <b>building</b> opening year. Dedicated movie theaters did not exist in New York before about 1905 (the first projected film here was 1896, shown within vaudeville bills). Older venues that opened as vaudeville or legitimate theaters appear on the map in 1905; the year each building opened is in its detail card.</li>
+          <li>A venue counts as open only if it <b>shows films to the public today</b>. Restored palaces now used for concerts (Radio City, the Beacon, the Brooklyn Paramount), Broadway houses and arts centers are dated to when they stopped showing movies; 62 venues are counted active today.</li>
+          <li>Seat counts are entered by Cinema Treasures users and have not been checked.</li>
+          <li>The map includes only the theaters Cinema Treasures records, so some are missing.</li>
+          <li>Details are in the <a href="data/METHODOLOGY.md" target="_blank">methodology</a>.</li>
         </ul>
       </div>
     </div>
@@ -47,23 +50,16 @@
 
   <div class="stage">
     <aside class="rail live">
-      <h3><span>Now showing</span><span class="count" id="liveCount">0</span></h3>
+      <h3><span>Showing films</span><span class="count" id="liveCount">0</span></h3>
       <div class="railscroll" id="liveRail"></div>
     </aside>
 
     <div class="mapcol">
       <div class="mapbox">
         <div id="map"></div>
-        <div class="filmfx" id="filmfx" aria-hidden="true">
-          <div class="ff-grain"></div>
-          <div class="ff-scratches"></div>
-          <div class="ff-hair"></div>
-          <div class="ff-burn"></div>
-          <div class="ff-flash"></div>
-        </div>
         <div class="overlay-yr" id="yrOut">1905</div>
         <div class="overlay-films" id="filmsOut"></div>
-        <div class="overlay-metric"><div class="big" id="metricOut">0</div><div class="lbl" id="metricLbl">seats lit</div></div>
+        <div class="overlay-metric"><div class="big" id="metricOut">0</div><div class="lbl" id="metricLbl">seats in theaters showing films</div></div>
         <div class="tooltip" id="tip"></div>
         <div class="detail" id="detail">
           <span class="dx" id="detailX">&times;</span>
@@ -84,24 +80,24 @@
         </div>
       </div>
       <div class="trend">
-        <div class="trend-head"><span id="trendLabel">Seats showing</span><span id="trendPeak"></span></div>
+        <div class="trend-head"><span id="trendLabel">Seats in theaters showing films</span><span id="trendPeak"></span></div>
         <canvas id="trendCanvas"></canvas>
       </div>
     </div>
 
     <aside class="rail dead">
-      <h3><span>Gone dark</span><span class="count" id="deadCount">0</span></h3>
+      <h3><span>Closed</span><span class="count" id="deadCount">0</span></h3>
       <div class="railscroll" id="deadRail"></div>
     </aside>
   </div>
 
   <footer class="note" id="footnote">
-    Source: Cinema Treasures (extracted 2026). Opening/closing years AI-extracted from theater descriptions with confidence ratings; undated theaters are omitted from the animation. Basemap &copy; OpenStreetMap, &copy; CARTO.
+    Source: Cinema Treasures, extracted in 2026. Opening and closing years were extracted by AI from each theater's description, with a confidence rating; theaters without dates are left out of the animation. Basemap &copy; OpenStreetMap, &copy; CARTO.
   </footer>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
   integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

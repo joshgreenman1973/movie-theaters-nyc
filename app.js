@@ -10,6 +10,12 @@
   var ALL = [];          // every placeable theater (for search)
   var pts = [];          // drawn screen positions for hit-testing
   var map, glow, ctx, canvas, dpr = 1;
+  var TOK = (function () {
+    var cs = getComputedStyle(document.documentElement);
+    function g(n, d) { return (cs.getPropertyValue(n) || "").trim() || d; }
+    return { sun: g("--sun", "#ffd23f"), fg: g("--fg", "#f2f3ef"), fg2: g("--fg2", "#a2a8a1"), line: g("--line", "#3a3f3a") };
+  })();
+  function hexA(h, a) { var n = parseInt(h.slice(1), 16); return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")"; }
   var trendCanvas, trendCtx, series = null, tdpr = 1;
 
   var el = function (id) { return document.getElementById(id); };
@@ -122,26 +128,21 @@
       pts.push({ t: t, x: p.x, y: p.y, r: Math.max(r, 6), dead: dead });
       if (dead) embers.push({ x: p.x, y: p.y, r: r }); else lights.push({ x: p.x, y: p.y, r: r });
     }
-    // embers first (faint cold marks where a theater stood)
+    // closed theaters: thin grey rings where a theater stood
     ctx.globalCompositeOperation = "source-over";
+    ctx.strokeStyle = TOK.fg2; ctx.globalAlpha = 0.45; ctx.lineWidth = 1;
     for (var e = 0; e < embers.length; e++) {
-      var em = embers[e], er = Math.max(2.4, em.r * 0.44);
-      var eg = ctx.createRadialGradient(em.x, em.y, 0, em.x, em.y, er * 2.6);
-      eg.addColorStop(0, "rgba(168,82,22,0.7)");
-      eg.addColorStop(0.5, "rgba(120,55,14,0.3)");
-      eg.addColorStop(1, "rgba(80,38,10,0)");
-      ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(em.x, em.y, er * 2.6, 0, 6.2832); ctx.fill();
+      var em = embers[e], er = Math.max(1.8, em.r * 0.22);
+      ctx.beginPath(); ctx.arc(em.x, em.y, er, 0, 6.2832); ctx.stroke();
     }
-    // living lights bloom additively
-    ctx.globalCompositeOperation = "lighter";
+    // theaters showing films: solid sun dots, screen-blended where they overlap
+    ctx.globalCompositeOperation = "screen";
+    ctx.fillStyle = TOK.sun; ctx.globalAlpha = 0.6;
     for (var l = 0; l < lights.length; l++) {
-      var li = lights[l];
-      var g = ctx.createRadialGradient(li.x, li.y, 0, li.x, li.y, li.r);
-      g.addColorStop(0, "rgba(255,245,222,0.95)");
-      g.addColorStop(0.42, "rgba(255,181,90,0.55)");
-      g.addColorStop(1, "rgba(224,127,31,0)");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(li.x, li.y, li.r, 0, 6.2832); ctx.fill();
+      var li = lights[l], lr = Math.max(2, li.r * 0.34);
+      ctx.beginPath(); ctx.arc(li.x, li.y, lr, 0, 6.2832); ctx.fill();
     }
+    ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
   }
 
@@ -165,7 +166,7 @@
     }
     series = { years: years, vals: vals, max: max || 1 };
     el("trendPeak").textContent = "peak " + fmt(max);
-    el("trendLabel").textContent = (metric === "screens" ? "Screens" : "Seats") + " showing";
+    el("trendLabel").textContent = (metric === "screens" ? "Screens" : "Seats") + " in theaters showing films";
   }
 
   function sizeTrend() {
@@ -183,18 +184,18 @@
     var n = series.years.length;
     function X(i) { return padL + (i / (n - 1)) * plotW; }
     function Y(v) { return padT + plotH - (v / series.max) * plotH; }
-    trendCtx.strokeStyle = "rgba(120,90,60,0.25)"; trendCtx.lineWidth = 1;
+    trendCtx.strokeStyle = TOK.line; trendCtx.lineWidth = 1;
     trendCtx.beginPath(); trendCtx.moveTo(padL, padT + plotH); trendCtx.lineTo(padL + plotW, padT + plotH); trendCtx.stroke();
     var cur = Math.max(0, Math.min(n - 1, y - MIN_YEAR)), i, x, yv;
     trendCtx.beginPath(); trendCtx.moveTo(X(0), padT + plotH);
     for (i = 0; i <= cur; i++) trendCtx.lineTo(X(i), Y(series.vals[i]));
     trendCtx.lineTo(X(cur), padT + plotH); trendCtx.closePath();
-    trendCtx.fillStyle = "rgba(255,150,40,0.10)"; trendCtx.fill();
+    trendCtx.fillStyle = hexA(TOK.sun, 0.12); trendCtx.fill();
     trendCtx.beginPath();
     for (i = 0; i <= cur; i++) { x = X(i); yv = Y(series.vals[i]); if (i === 0) trendCtx.moveTo(x, yv); else trendCtx.lineTo(x, yv); }
-    trendCtx.strokeStyle = "#ffb55a"; trendCtx.lineWidth = 2; trendCtx.lineJoin = "round"; trendCtx.lineCap = "round"; trendCtx.stroke();
-    trendCtx.beginPath(); trendCtx.arc(X(cur), Y(series.vals[cur]), 3, 0, 6.2832); trendCtx.fillStyle = "#fff1d4"; trendCtx.fill();
-    trendCtx.fillStyle = "rgba(160,140,110,0.5)"; trendCtx.font = "10px ui-monospace, Menlo, monospace";
+    trendCtx.strokeStyle = TOK.sun; trendCtx.lineWidth = 2; trendCtx.lineJoin = "round"; trendCtx.lineCap = "round"; trendCtx.stroke();
+    trendCtx.beginPath(); trendCtx.arc(X(cur), Y(series.vals[cur]), 3, 0, 6.2832); trendCtx.fillStyle = TOK.fg; trendCtx.fill();
+    trendCtx.fillStyle = TOK.fg2; trendCtx.font = "11px 'Helvetica Neue', Helvetica, Arial, sans-serif";
     [1905, 1940, 1980, 2026].forEach(function (yr) {
       if (yr < MIN_YEAR || yr > MAX_YEAR) return;
       var tx = X(yr - MIN_YEAR) - 11;
@@ -284,7 +285,7 @@
       metric = b.getAttribute("data-m");
       Array.prototype.forEach.call(this.querySelectorAll("button"), function (x) { x.classList.remove("on"); });
       b.classList.add("on");
-      el("metricLbl").textContent = metric === "screens" ? "screens lit" : "seats lit";
+      el("metricLbl").textContent = metric === "screens" ? "screens in theaters showing films" : "seats in theaters showing films";
       rebuildSeries();
       render(year);
     });
@@ -292,21 +293,24 @@
     el("detailX").addEventListener("click", function () { el("detail").classList.remove("open"); });
 
     var st = payload.stats || {};
+    (function () {
+      function lit(y) { var n = 0; for (var i = 0; i < TT.length; i++) { var t = TT[i]; if (t.opened <= y && !(t.gone != null && t.gone <= y)) n++; } return n; }
+      var peakY = MIN_YEAR, peak = 0;
+      for (var y = MIN_YEAR; y <= MAX_YEAR; y++) { var n = lit(y); if (n > peak) { peak = n; peakY = y; } }
+      el("finding").textContent = fmt(peak) + " movie theaters were showing films in New York City in " + peakY +
+        ". In " + MAX_YEAR + ", " + fmt(lit(MAX_YEAR)) + " are.";
+    })();
     if (st.undated) {
       el("footnote").innerHTML += " &middot; " + fmt(st.undated) +
         " theaters have no reliable opening year and are omitted from the animation.";
     }
     if (payload.generated_provisional) {
-      el("footnote").innerHTML = "<b style='color:#d98a4e'>Provisional preview</b> &mdash; years not yet enriched. " + el("footnote").innerHTML;
+      el("footnote").innerHTML = "<b>Provisional preview.</b> Years have not been added yet. " + el("footnote").innerHTML;
     }
   }
 
-  function filmBurst(ms) {
-    var f = el("filmfx"); if (!f) return;
-    f.classList.remove("on"); void f.offsetWidth; f.classList.add("on");
-    if (f._t) clearTimeout(f._t);
-    f._t = setTimeout(function () { f.classList.remove("on"); }, ms);
-  }
+  function filmBurst() {}
+
 
   function togglePlay() {
     if (playing) { stop(); return; }
@@ -362,11 +366,11 @@
 
   function showDetail(t) {
     el("detailName").textContent = t.name;
-    var life = t.opened + (t.gone ? " &ndash; " + t.gone : t.open_now ? " &ndash; still open" : " &ndash; ?");
+    var life = t.opened + (t.gone ? " to " + t.gone : t.open_now ? " to now" : ", closing year unknown");
     var bits = [];
     bits.push(boroughName(t.borough) + " &middot; " + life);
     if (t.predates_movie_era && t.building_opened) {
-      bits.push("<span style='color:#7d6a52'>Building opened " + t.building_opened +
+      bits.push("<span class='early'>Building opened " + t.building_opened +
         ", before the movie-theater era; shown from " + t.opened + ".</span>");
     }
     var sc = [];
@@ -401,7 +405,7 @@
         var d = document.createElement("div");
         d.className = "sr-item";
         d.innerHTML = '<span class="sr-name">' + escapeHtml(t.name) +
-          (yrs ? ' <span style="color:#6f5e48">' + yrs + "</span>" : "") + "</span>" + meta;
+          (yrs ? ' <span class="sr-yrs">' + yrs + "</span>" : "") + "</span>" + meta;
         d.addEventListener("mousedown", function (e) { e.preventDefault(); pickSearch(t); });
         box.appendChild(d);
       });
